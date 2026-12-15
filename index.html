@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>三年级下册 · 第二单元 运算顺序</title>
+<style>
+  :root{
+    --bg:#fbf6ee; --card:#ffffff; --ink:#2b2b33; --muted:#7a7368;
+    --accent:#2f7d6d; --accent-soft:#e3f1ec; --warm:#e0864a; --warm-soft:#fbeadd;
+    --ok:#2e9e6b; --ok-soft:#e5f5ec; --bad:#d3544c; --bad-soft:#fbe7e5;
+    --line:#efe4d6; --shadow:0 6px 20px rgba(80,60,30,.08);
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;width:100%;margin:0 auto;padding:18px 16px 40px}
+  header.top{
+    background:linear-gradient(135deg,#2f7d6d,#3a9d88);
+    color:#fff; border-radius:22px; padding:20px 20px 18px; box-shadow:var(--shadow);
+    position:relative; overflow:hidden;
+  }
+  header.top::after{
+    content:""; position:absolute; right:-30px; top:-40px; width:150px; height:150px;
+    background:rgba(255,255,255,.12); border-radius:50%;
+  }
+  .kicker{font-size:13px;letter-spacing:.18em;opacity:.85}
+  header.top h1{font-size:24px;margin:6px 0 4px;font-weight:700}
+  header.top p{margin:0;font-size:13.5px;opacity:.9}
+  .nav{
+    display:flex; gap:8px; overflow-x:auto; padding:14px 2px 6px; margin-top:-2px;
+    scrollbar-width:none; max-width:100%;
+  }
+  .nav::-webkit-scrollbar{display:none}
+  .nav button{
+    flex:0 0 auto; border:1px solid var(--line); background:#fff; color:var(--muted);
+    padding:9px 14px; border-radius:999px; font-size:14px; cursor:pointer;
+    transition:.18s; white-space:nowrap;
+  }
+  .nav button:hover{border-color:#d9cbb8;color:var(--ink)}
+  .nav button.active{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+  section.panel{display:none;animation:fade .25s ease}
+  section.panel.show{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .card{
+    background:var(--card); border-radius:var(--radius); padding:18px;
+    box-shadow:var(--shadow); margin-top:14px; border:1px solid rgba(239,228,214,.7);
+    min-width:0;
+  }
+  .card h2{font-size:17px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+  .card .sub{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+  .pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .pill.warm{background:var(--warm-soft);color:#b5652f}
+  .rule{display:grid;gap:12px;margin-top:8px}
+  .rule .item{background:#fdfaf5;border:1px dashed #e9dcc9;border-radius:14px;padding:13px 14px}
+  .rule .item b{color:var(--accent)}
+  .rule .item .eg{margin-top:6px;font-size:15px;letter-spacing:.5px}
+  .formula{font-family:"Cambria Math",Georgia,serif;font-size:20px;letter-spacing:.5px}
+  .expr-box{
+    background:#fdfaf5;border:1px solid var(--line);border-radius:16px;padding:22px 14px;
+    text-align:center;font-family:"Cambria Math",Georgia,serif;font-size:clamp(26px,7vw,38px);
+    letter-spacing:2px; margin:6px 0 4px; overflow-x:auto;
+  }
+  .tok{display:inline-block;padding:2px 4px}
+  .num{color:var(--ink)}
+  .op{
+    border:none;background:var(--accent-soft);color:var(--accent);font-family:inherit;
+    font-size:inherit;border-radius:12px;padding:2px 10px;margin:0 4px;cursor:pointer;
+    transition:.15s; line-height:1.2;
+  }
+  .op:hover{background:#cfe8df;transform:translateY(-1px)}
+  .op:disabled{cursor:default;opacity:.55}
+  .op.done{background:#f0ece4;color:#b7ab99;text-decoration:line-through}
+  .op.flashbad{animation:shake .35s}
+  @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .qline{text-align:center;color:var(--muted);font-size:14px;margin:10px 0}
+  .steps{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:6px}
+  .steps li{background:var(--ok-soft);color:#1f6b49;border-radius:10px;padding:7px 12px;font-size:14.5px;font-family:"Cambria Math",Georgia,serif}
+  .msg{margin-top:12px;border-radius:12px;padding:11px 14px;font-size:14.5px;display:none}
+  .msg.show{display:block}
+  .msg.bad{background:var(--bad-soft);color:#a63a33}
+  .msg.ok{background:var(--ok-soft);color:#1f6b49}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:14px}
+  button.btn{
+    border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;
+    padding:10px 16px;font-size:14.5px;cursor:pointer;transition:.15s;font-family:inherit;
+  }
+  button.btn:hover{background:#fbf6ee;border-color:#d9cbb8}
+  button.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  button.btn.primary:hover{background:#276b5e}
+  button.btn:disabled{opacity:.45;cursor:default}
+  .dots{display:flex;gap:6px;justify-content:center;margin-top:14px}
+  .dots i{width:8px;height:8px;border-radius:50%;background:#e6dbcb;display:block}
+  .dots i.on{background:var(--accent)}
+  .dots i.done{background:#9ecbbd}
+  .options{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:12px}
+  .options button{
+    text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;
+    padding:13px 15px;font-size:16px;cursor:pointer;font-family:"Cambria Math",Georgia,serif;
+    transition:.15s;color:var(--ink);word-break:break-word;min-width:0
+  }
+  .options button:hover{border-color:#cfbca3;background:#fdfaf5}
+  .options button.correct{border-color:var(--ok);background:var(--ok-soft);color:#1f6b49;font-weight:600}
+  .options button.wrong{border-color:var(--bad);background:var(--bad-soft);color:#a63a33}
+  .wrongwork{
+    background:#fdf7f6;border-left:4px solid var(--bad);border-radius:8px;padding:12px 16px;
+    font-family:"Cambria Math",Georgia,serif;font-size:18px;white-space:pre-line;margin:8px 0 4px;color:#7c3b36
+  }
+  .stepper{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:8px 0}
+  .stepper .lab{font-size:15px}
+  .stepper .ctrl{display:flex;align-items:center;gap:10px}
+  .stepper button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:18px;cursor:pointer;line-height:1}
+  .stepper button:hover{background:#fbf6ee}
+  .stepper .val{min-width:34px;text-align:center;font-size:20px;font-weight:700;font-family:"Cambria Math",Georgia,serif}
+  .plans{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
+  @media(min-width:620px){.plans{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .plan{border:1.5px solid var(--line);border-radius:14px;padding:13px;background:#fff;transition:.2s;min-width:0}
+  .plan .t{font-size:13.5px;color:var(--muted)}
+  .plan .cost{font-size:22px;font-weight:700;font-family:"Cambria Math",Georgia,serif;margin-top:2px}
+  .plan .calc{font-size:12.5px;color:var(--muted);margin-top:4px;word-break:break-all}
+  .plan.min{border-color:var(--ok);background:var(--ok-soft)}
+  .plan.min .cost{color:#1f6b49}
+  .plan.off{opacity:.45}
+  .plan .tag{font-size:11.5px;background:var(--ok);color:#fff;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+  .bars{display:grid;gap:14px;margin-top:8px}
+  .bar .head{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}
+  .bar .track{height:10px;background:#efe7db;border-radius:999px;overflow:hidden}
+  .bar .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#3a9d88,#2f7d6d);transition:width .4s}
+  .foot{text-align:center;color:#a99e8d;font-size:12.5px;margin-top:26px;line-height:1.7}
+  .reveal{background:#fdfaf5;border-radius:14px;padding:14px;margin-top:10px;border:1px dashed #e9dcc9}
+  .reveal .l{display:flex;justify-content:space-between;padding:5px 0;font-family:"Cambria Math",Georgia,serif;font-size:17px}
+  .reveal .r{color:var(--accent);font-weight:700}
+  .hint{color:var(--muted);font-size:13px;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="kicker">人教版 · 三年级下册</div>
+    <h1>第二单元　运算顺序</h1>
+    <p>先判断“先算哪一步”，再动笔——把混合运算的错误挡在第一步。</p>
+  </header>
+
+  <nav class="nav" id="nav">
+    <button data-tab="cards" class="active">知识卡</button>
+    <button data-tab="order">先算哪步</button>
+    <button data-tab="paren">括号工厂</button>
+    <button data-tab="clinic">错因诊所</button>
+    <button data-tab="tickets">买票方案</button>
+    <button data-tab="mastery">掌握度</button>
+  </nav>
+
+  <!-- 1 知识卡 -->
+  <section class="panel show" id="panel-cards">
+    <div class="card">
+      <h2><span class="pill">口诀</span>三条规则，一套顺序</h2>
+      <p class="sub">判断顺序时，按这三条从上往下套，套到哪条用哪条。</p>
+      <div class="rule">
+        <div class="item">
+          <b>① 同级运算，从左往右</b>
+          <div class="eg formula">45 + 21 − 19　→　66 − 19　→　47</div>
+          <div class="eg formula">24 ÷ 3 × 2　→　8 × 2　→　16</div>
+        </div>
+        <div class="item">
+          <b>② 两级运算，先乘除，后加减</b>
+          <div class="eg formula">72 − 36 ÷ 6　→　72 − 6　→　66</div>
+        </div>
+        <div class="item">
+          <b>③ 有括号，先算括号里面</b>
+          <div class="eg formula">(45 − 30) ÷ 5　→　15 ÷ 5　→　3</div>
+          <div class="eg formula">60 − (25 + 20)　→　60 − 45　→　15</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="pill warm">比一比</span>一个括号，结果差很多</h2>
+      <p class="sub">先自己算，再点开对答案——你会发现括号在“指挥”谁先算。</p>
+      <div class="reveal">
+        <div class="l"><span>6 × 6 + 3</span><span class="r" data-ans="39">？</span></div>
+        <div class="l"><span>6 × (6 + 3)</span><span class="r" data-ans="54">？</span></div>
+        <div class="l"><span>45 − 30 ÷ 5</span><span class="r" data-ans="39">？</span></div>
+        <div class="l"><span>(45 − 30) ÷ 5</span><span class="r" data-ans="3">？</span></div>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="revealBtn">显示答案</button>
+      </div>
+      <p class="hint">同一组数，括号一变，先算的那一步就变了，结果自然不同。</p>
+    </div>
+  </section>
+
+  <!-- 2 先算哪步 -->
+  <section class="panel" id="panel-order">
+    <div class="card">
+      <h2><span class="pill">动手</span>先算哪一步？</h2>
+      <p class="sub">点算式里“现在应该先算”的那个运算符号。算对了会自动收成一步，继续往下点。</p>
+      <div class="qline" id="orderQ">第 1 步：先算哪一步？</div>
+      <div class="expr-box" id="orderExpr"></div>
+      <div class="msg" id="orderMsg"></div>
+      <ol class="steps" id="orderSteps"></ol>
+      <div class="row">
+        <button class="btn" id="orderPrev">上一题</button>
+        <button class="btn primary" id="orderNext">下一题</button>
+      </div>
+      <div class="dots" id="orderDots"></div>
+    </div>
+  </section>
+
+  <!-- 3 括号工厂 -->
+  <section class="panel" id="panel-paren">
+    <div class="card">
+      <h2><span class="pill">判断</span>括号该加在哪？</h2>
+      <p class="sub">想先算的那一步，用括号圈起来。选出正确的写法。</p>
+      <p class="sub" id="parenQ" style="color:var(--ink);font-size:15.5px;margin-bottom:4px"></p>
+      <div class="options" id="parenOpts"></div>
+      <div class="msg" id="parenMsg"></div>
+      <div class="row">
+        <button class="btn primary" id="parenNext">下一题</button>
+      </div>
+      <div class="dots" id="parenDots"></div>
+    </div>
+  </section>
+
+  <!-- 4 错因诊所 -->
+  <section class="panel" id="panel-clinic">
+    <div class="card">
+      <h2><span class="pill warm">诊断</span>他错在哪一步？</h2>
+      <p class="sub">先看这份错解，判断根本原因，再对照正确过程。</p>
+      <div class="wrongwork" id="clinicWork"></div>
+      <p class="qline" style="text-align:left">这份错解的“病根”是：</p>
+      <div class="options" id="clinicOpts"></div>
+      <div class="msg" id="clinicMsg"></div>
+      <div class="row">
+        <button class="btn primary" id="clinicNext">下一题</button>
+      </div>
+      <div class="dots" id="clinicDots"></div>
+    </div>
+  </section>
+
+  <!-- 5 买票方案 -->
+  <section class="panel" id="panel-tickets">
+    <div class="card">
+      <h2><span class="pill">应用</span>怎样买票最省钱？</h2>
+      <p class="sub">成人票 8 元，儿童票 5 元，团体票 6 元（满 7 人）。调人数，再判断哪种买法最省。</p>
+      <div class="stepper">
+        <span class="lab">成人（老师）</span>
+        <span class="ctrl"><button data-t="ad" data-d="-1">−</button><span class="val" id="adVal">6</span><button data-t="ad" data-d="1">＋</button></span>
+      </div>
+      <div class="stepper">
+        <span class="lab">儿童（同学）</span>
+        <span class="ctrl"><button data-t="ch" data-d="-1">−</button><span class="val" id="chVal">4</span><button data-t="ch" data-d="1">＋</button></span>
+      </div>
+      <div class="plans" id="plans"></div>
+      <p class="qline" style="text-align:left">你认为哪种买法最省？</p>
+      <div class="options" id="ticketOpts" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+      <div class="msg" id="ticketMsg"></div>
+    </div>
+  </section>
+
+  <!-- 6 掌握度 -->
+  <section class="panel" id="panel-mastery">
+    <div class="card">
+      <h2><span class="pill">记录</span>我的掌握度</h2>
+      <p class="sub">数据只保存在这台设备的浏览器里，不上传。做对一次算一次。</p>
+      <div class="bars" id="bars"></div>
+      <div class="row">
+        <button class="btn" id="resetBtn">清空记录</button>
+      </div>
+      <p class="hint">建议：某一项低于 60%，回到对应标签页再练一轮。</p>
+    </div>
+  </section>
+
+  <div class="foot">
+    三年级下册 · 第二单元 运算顺序<br>
+    交互练习：判断顺序 → 加括号 → 找错因 → 解决问题
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- 通用 ---------- */
+  var STORE_KEY = "ysxd_u3b2_v1";
+  var SKILLS = [
+    {id:"order", name:"先算哪一步"},
+    {id:"paren", name:"括号工厂"},
+    {id:"clinic", name:"错因诊断"},
+    {id:"tickets", name:"买票方案"}
+  ];
+  var mastery = load();
+
+  function load(){
+    var base = {};
+    SKILLS.forEach(function(s){ base[s.id] = {ok:0, all:0}; });
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      if(raw){
+        var obj = JSON.parse(raw);
+        SKILLS.forEach(function(s){
+          if(obj[s.id] && typeof obj[s.id].ok === "number"){
+            base[s.id] = {ok: obj[s.id].ok|0, all: obj[s.id].all|0};
+          }
+        });
+      }
+    }catch(e){}
+    return base;
+  }
+  function save(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(mastery)); }catch(e){}
+  }
+  function record(skill, ok){
+    if(!mastery[skill]) return;
+    mastery[skill].all += 1;
+    if(ok) mastery[skill].ok += 1;
+    save();
+    renderBars();
+  }
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, txt){
+    var n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(txt !== undefined) n.textContent = txt;
+    return n;
+  }
+  function shuffle(arr){
+    var a = arr.slice();
+    for(var i=a.length-1;i>0;i--){
+      var j = Math.floor(Math.random()*(i+1));
+      var t=a[i]; a[i]=a[j]; a[j]=t;
+    }
+    return a;
+  }
+
+  /* ---------- 标签切换 ---------- */
+  var nav = $("nav");
+  function activate(tab){
+    var found = false;
+    Array.prototype.forEach.call(nav.querySelectorAll("button"), function(x){
+      var on = x.getAttribute("data-tab") === tab;
+      if(on) found = true;
+      x.classList.toggle("active", on);
+    });
+    if(!found) return;
+    Array.prototype.forEach.call(document.querySelectorAll("section.panel"), function(p){
+      p.classList.toggle("show", p.id === "panel-" + tab);
+    });
+    if(tab === "mastery") renderBars();
+  }
+  nav.addEventListener("click", function(e){
+    var b = e.target.closest("button[data-tab]");
+    if(!b) return;
+    activate(b.getAttribute("data-tab"));
+  });
+
+  /* ---------- 1 知识卡 ---------- */
+  (function(){
+    var btn = $("revealBtn");
+    var shown = false;
+    btn.addEventListener("click", function(){
+      shown = !shown;
+      Array.prototype.forEach.call(document.querySelectorAll("#panel-cards .reveal .r"), function(n){
+        n.textContent = shown ? n.getAttribute("data-ans") : "？";
+      });
+      btn.textContent = shown ? "藏起来" : "显示答案";
+    });
+  })();
+
+  /* ---------- 2 先算哪一步 ---------- */
+  var ORDER = [
+    {expr:"45 + 21 - 19", tip:"只有加减，同级从左往右。"},
+    {expr:"24 ÷ 3 × 2", tip:"只有乘除，同级从左往右。"},
+    {expr:"72 - 36 ÷ 6", tip:"有乘除又有加减，先算乘除。"},
+    {expr:"4 × 7 + 8 ÷ 2", tip:"两个乘除先算，再加。"},
+    {expr:"38 - 15 + 5", tip:"只有加减，从左往右，先减后加。"},
+    {expr:"54 ÷ 9 + 6", tip:"先除后加。"},
+    {expr:"64 - 8 × 6", tip:"先乘后减。"},
+    {expr:"6 × 6 + 3", tip:"先乘后加。"}
+  ];
+  var oIndex = 0, oTokens = [], oLog = [], oSolved = false, oWrong = 0;
+
+  function isMul(op){ return op === "×" || op === "÷"; }
+
+  function nextOpIndex(tokens){
+    for(var i=1;i<tokens.length;i+=2){
+      if(isMul(tokens[i])) return i;
+    }
+    for(var j=1;j<tokens.length;j+=2){
+      if(tokens[j] === "+" || tokens[j] === "-") return j;
+    }
+    return -1;
+  }
+  function compute(a, op, b){
+    if(op === "+") return a + b;
+    if(op === "-") return a - b;
+    if(op === "×") return a * b;
+    return a / b;
+  }
+  function fmt(n){
+    if(Math.abs(n - Math.round(n)) < 1e-9) return String(Math.round(n));
+    return String(n);
+  }
+
+  function loadOrder(i){
+    oIndex = (i + ORDER.length) % ORDER.length;
+    oTokens = ORDER[oIndex].expr.split(/\s+/);
+    oLog = [];
+    oSolved = false;
+    oWrong = 0;
+    var m = $("orderMsg");
+    m.className = "msg";
+    m.textContent = "";
+    renderOrder();
+    renderDots("orderDots", ORDER.length, oIndex);
+  }
+
+  function renderOrder(){
+    var box = $("orderExpr");
+    box.textContent = "";
+    oTokens.forEach(function(t, i){
+      if(i % 2 === 1){
+        var b = el("button","op", t);
+        b.setAttribute("data-i", i);
+        b.type = "button";
+        if(oSolved) b.disabled = true;
+        box.appendChild(b);
+      }else{
+        box.appendChild(el("span","num tok", t));
+      }
+    });
+    var q = $("orderQ");
+    if(oSolved){
+      q.textContent = "完成了！答案是 " + oTokens[0];
+    }else{
+      q.textContent = "第 " + (oLog.length + 1) + " 步：点一下先算的运算符号";
+    }
+    var list = $("orderSteps");
+    list.textContent = "";
+    oLog.forEach(function(line){ list.appendChild(el("li", null, line)); });
+    $("orderPrev").disabled = false;
+    $("orderNext").disabled = false;
+  }
+
+  $("orderExpr").addEventListener("click", function(e){
+    var b = e.target.closest("button.op");
+    if(!b || oSolved) return;
+    var i = parseInt(b.getAttribute("data-i"),10);
+    var expect = nextOpIndex(oTokens);
+    if(i === expect){
+      var a = parseFloat(oTokens[i-1]);
+      var c = parseFloat(oTokens[i+1]);
+      var op = oTokens[i];
+      var r = compute(a, op, c);
+      oTokens = oTokens.slice(0, i-1).concat([fmt(r)], oTokens.slice(i+2));
+      oLog.push(fmt(a) + " " + op + " " + fmt(c) + " = " + fmt(r));
+      show("orderMsg","ok","这一步对了。");
+      if(oTokens.length === 1){
+        oSolved = true;
+        record("order", oWrong === 0);
+        show("orderMsg","ok","全对！最终结果：" + oTokens[0] + (oWrong === 0 ? "。一次没错。" : "。"));
+      }
+      renderOrder();
+    }else{
+      oWrong += 1;
+      b.classList.add("flashbad");
+      setTimeout(function(){ b.classList.remove("flashbad"); }, 360);
+      show("orderMsg","bad", diagnoseOrder(i, expect));
+    }
+  });
+
+  function diagnoseOrder(picked, expect){
+    var hasMul = oTokens.some(function(t){ return isMul(t); });
+    var pOp = oTokens[picked], eOp = oTokens[expect];
+    if(hasMul && (pOp === "+" || pOp === "-")){
+      return "有乘除又有加减时，要先算乘除。这一步还不能算“" + pOp + "”。";
+    }
+    if(hasMul && isMul(pOp) && isMul(eOp) && picked > expect){
+      return "都是乘除，属于同级运算，要从左往右，先点左边那个。";
+    }
+    if(!hasMul && picked > expect){
+      return "都是加减，属于同级运算，要从左往右，先算左边那一步。";
+    }
+    return "再想想：现在应该先算最左边能先做的那一步。";
+  }
+
+  function show(id, kind, text){
+    var m = $(id);
+    m.className = "msg show " + kind;
+    m.textContent = text;
+  }
+  function renderDots(id, total, cur){
+    var box = $(id);
+    box.textContent = "";
+    for(var i=0;i<total;i++){
+      var d = el("i");
+      if(i === cur) d.className = "on";
+      else if(i < cur) d.className = "done";
+      box.appendChild(d);
+    }
+  }
+  $("orderPrev").addEventListener("click", function(){ loadOrder(oIndex-1); });
+  $("orderNext").addEventListener("click", function(){ loadOrder(oIndex+1); });
+  loadOrder(0);
+
+  /* ---------- 3 括号工厂 ---------- */
+  var PAREN = [
+    { q:"把 24 + 16 和 40 ÷ 8 合并成一道综合算式。",
+      opts:["24 + 16 ÷ 8", "(24 + 16) ÷ 8", "40 ÷ 8 + 24"], ans:1,
+      why:"要先算加法再算除法，加法必须加小括号，否则会先算 16÷8。" },
+    { q:"算式 45 − 30 ÷ 5，想让减法先算，应该写成：",
+      opts:["45 − 30 ÷ 5", "(45 − 30) ÷ 5", "45 − (30 ÷ 5)"], ans:1,
+      why:"括号里的先算，把 45 − 30 括起来。" },
+    { q:"58 − 18 − 5，想让 18 − 5 先算，应该写成：",
+      opts:["58 − 18 − 5", "58 − (18 − 5)", "(58 − 18) − 5"], ans:1,
+      why:"给 18 − 5 加括号，先算括号里。" },
+    { q:"6 × 6 + 3，想让 6 + 3 先算，应该写成：",
+      opts:["6 × 6 + 3", "6 × (6 + 3)", "(6 × 6) + 3"], ans:1,
+      why:"乘法本来会先算，要改成先加，就给 6 + 3 加括号。" }
+  ];
+  var pIndex = 0, pAnswered = false, pTries = 0;
+
+  function loadParen(i){
+    pIndex = (i + PAREN.length) % PAREN.length;
+    pAnswered = false;
+    pTries = 0;
+    var item = PAREN[pIndex];
+    $("parenQ").textContent = item.q;
+    var box = $("parenOpts");
+    box.textContent = "";
+    var correctText = item.opts[item.ans];
+    var order = shuffle(item.opts);
+    order.forEach(function(txt){
+      var b = el("button", null, txt);
+      b.type = "button";
+      b.addEventListener("click", function(){
+        if(pAnswered) return;
+        if(txt === correctText){
+          pAnswered = true;
+          b.classList.add("correct");
+          show("parenMsg","ok","对了！" + item.why);
+          record("paren", pTries === 0);
+          Array.prototype.forEach.call(box.children, function(x){ x.disabled = true; });
+        }else{
+          pTries += 1;
+          b.classList.add("wrong");
+          b.disabled = true;
+          show("parenMsg","bad","这个写法会让运算顺序不对。想想：哪一步必须被括号圈住？");
+        }
+      });
+      box.appendChild(b);
+    });
+    $("parenMsg").className = "msg";
+    $("parenMsg").textContent = "";
+    renderDots("parenDots", PAREN.length, pIndex);
+  }
+  $("parenNext").addEventListener("click", function(){ loadParen(pIndex+1); });
+  loadParen(0);
+
+  /* ---------- 4 错因诊所 ---------- */
+  var CLINIC = [
+    { wrong:"14 − 4 ÷ 2\n= 10 ÷ 2\n= 5",
+      causes:["运算顺序错：没先算除法","合并综合算式时漏了括号","减法算错"],
+      ans:0, right:"14 − 4 ÷ 2 = 14 − 2 = 12",
+      why:"有除有减，先算除法：4 ÷ 2 = 2，再算 14 − 2 = 12。" },
+    { wrong:"24 ÷ 3 × 2\n= 24 ÷ 6\n= 4",
+      causes:["两级运算没先乘除","乘除同级，应从左往右","2 抄错了"],
+      ans:1, right:"24 ÷ 3 × 2 = 8 × 2 = 16",
+      why:"乘除是同级，从左往右：先 24 ÷ 3 = 8，再 8 × 2 = 16。" },
+    { wrong:"毛笔字 35 张，比硬笔字少 8 张。\n硬笔字：35 − 8\n一共：35 + 27 = 62（张）",
+      causes:["不该用小括号","“比……少”要用加法求较多的一方","35 + 27 算错了"],
+      ans:1, right:"35 + (35 + 8) = 35 + 43 = 78（张）",
+      why:"毛笔字比硬笔字少 8 张，说明硬笔字比毛笔字多 8 张，硬笔字是 35 + 8。" }
+  ];
+  var cIndex = 0, cAnswered = false, cTries = 0;
+
+  function loadClinic(i){
+    cIndex = (i + CLINIC.length) % CLINIC.length;
+    cAnswered = false;
+    cTries = 0;
+    var item = CLINIC[cIndex];
+    $("clinicWork").textContent = item.wrong;
+    var box = $("clinicOpts");
+    box.textContent = "";
+    var correctText = item.causes[item.ans];
+    var labels = shuffle(item.causes);
+    labels.forEach(function(txt){
+      var b = el("button", null, txt);
+      b.type = "button";
+      b.style.fontFamily = "inherit";
+      b.addEventListener("click", function(){
+        if(cAnswered) return;
+        if(txt === correctText){
+          cAnswered = true;
+          b.classList.add("correct");
+          show("clinicMsg","ok","诊断正确。正确过程：" + item.right + "　" + item.why);
+          record("clinic", cTries === 0);
+          Array.prototype.forEach.call(box.children, function(x){ x.disabled = true; });
+        }else{
+          cTries += 1;
+          b.classList.add("wrong");
+          b.disabled = true;
+          show("clinicMsg","bad","不是这个原因。再把错解的每一步和正确顺序对一遍。");
+        }
+      });
+      box.appendChild(b);
+    });
+    $("clinicMsg").className = "msg";
+    $("clinicMsg").textContent = "";
+    renderDots("clinicDots", CLINIC.length, cIndex);
+  }
+  $("clinicNext").addEventListener("click", function(){ loadClinic(cIndex+1); });
+  loadClinic(0);
+
+  /* ---------- 5 买票方案 ---------- */
+  var ad = 6, ch = 4, tAnswered = false, tTries = 0;
+  var P_A = 8, P_C = 5, P_G = 6;
+
+  function calcPlans(a, c){
+    var total = a + c;
+    var s1 = P_A * a + P_C * c;
+    var s2 = total >= 7 ? P_G * total : null;
+    var s3 = null, needChild = 0;
+    if(total >= 7){
+      needChild = Math.min(c, Math.max(0, 7 - a));
+      var groupPeople = a + needChild;
+      s3 = P_G * groupPeople + P_C * (c - needChild);
+    }
+    return {total:total, s1:s1, s2:s2, s3:s3};
+  }
+
+  function renderTickets(){
+    $("adVal").textContent = ad;
+    $("chVal").textContent = ch;
+    var p = calcPlans(ad, ch);
+    var plans = [
+      {key:"s1", name:"方案一 · 分别买", cost:p.s1,
+       calc:"8×" + ad + " + 5×" + ch, enabled:true},
+      {key:"s2", name:"方案二 · 全团体", cost:p.s2,
+       calc:p.s2 === null ? "不满 7 人" : "6×" + p.total, enabled:p.s2 !== null},
+      {key:"s3", name:"方案三 · 凑团体", cost:p.s3,
+       calc:p.s3 === null ? "不满 7 人" : "成人+补足 7 人团体，其余儿童票", enabled:p.s3 !== null}
+    ];
+    var valid = plans.filter(function(x){ return x.enabled; });
+    var min = Math.min.apply(null, valid.map(function(x){ return x.cost; }));
+    var box = $("plans");
+    box.textContent = "";
+    plans.forEach(function(pl){
+      var card = el("div","plan" + (pl.enabled && pl.cost === min ? " min" : "") + (pl.enabled ? "" : " off"));
+      card.appendChild(el("div","t", pl.name));
+      var cost = el("div","cost", pl.enabled ? "¥" + pl.cost : "—");
+      if(pl.enabled && pl.cost === min) cost.appendChild(el("span","tag","最省"));
+      card.appendChild(cost);
+      card.appendChild(el("div","calc", pl.calc));
+      box.appendChild(card);
+    });
+    // 选择题
+    var opt = $("ticketOpts");
+    opt.textContent = "";
+    if(!tAnswered){
+      plans.forEach(function(pl){
+        var b = el("button", null, pl.name.split(" · ")[0]);
+        b.type = "button";
+        b.style.fontFamily = "inherit";
+        b.style.textAlign = "center";
+        if(!pl.enabled){ b.disabled = true; }
+        b.addEventListener("click", function(){
+          if(tAnswered) return;
+          if(!pl.enabled) return;
+          if(pl.cost === min){
+            tAnswered = true;
+            b.classList.add("correct");
+            show("ticketMsg","ok","选对了：最省是 ¥" + min + "。");
+            record("tickets", tTries === 0);
+            Array.prototype.forEach.call(opt.children, function(x){ x.disabled = true; });
+          }else{
+            tTries += 1;
+            b.classList.add("wrong");
+            b.disabled = true;
+            show("ticketMsg","bad","再比一比总价。团体票 6 元，比成人票便宜，但不一定比“儿童票 5 元”便宜。");
+          }
+        });
+        opt.appendChild(b);
+      });
+    }
+  }
+  document.querySelectorAll("#panel-tickets .stepper button").forEach(function(b){
+    b.addEventListener("click", function(){
+      var t = b.getAttribute("data-t"), d = parseInt(b.getAttribute("data-d"),10);
+      if(t === "ad") ad = Math.max(0, Math.min(20, ad + d));
+      if(t === "ch") ch = Math.max(0, Math.min(20, ch + d));
+      tAnswered = false;
+      tTries = 0;
+      $("ticketMsg").className = "msg";
+      $("ticketMsg").textContent = "";
+      renderTickets();
+    });
+  });
+  renderTickets();
+
+  /* ---------- 6 掌握度 ---------- */
+  function renderBars(){
+    var box = $("bars");
+    if(!box) return;
+    box.textContent = "";
+    SKILLS.forEach(function(s){
+      var m = mastery[s.id] || {ok:0, all:0};
+      var pct = m.all ? Math.round(m.ok / m.all * 100) : 0;
+      var row = el("div","bar");
+      var head = el("div","head");
+      head.appendChild(el("span", null, s.name));
+      head.appendChild(el("span", null, m.all ? (pct + "%　(" + m.ok + "/" + m.all + ")") : "还没练"));
+      row.appendChild(head);
+      var track = el("div","track");
+      var fill = el("div","fill");
+      fill.style.width = pct + "%";
+      track.appendChild(fill);
+      row.appendChild(track);
+      box.appendChild(row);
+    });
+  }
+  $("resetBtn").addEventListener("click", function(){
+    mastery = {};
+    SKILLS.forEach(function(s){ mastery[s.id] = {ok:0, all:0}; });
+    save();
+    renderBars();
+  });
+  renderBars();
+
+  var initialTab = (location.hash || "").replace("#", "");
+  activate(initialTab || "cards");
+})();
+</script>
+</body>
+</html>
